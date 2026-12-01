@@ -1,0 +1,51 @@
+{
+  "Aleck59": [
+    {
+      "description": "Aleck59 Fan PWM H2 (ESP32-H2)",
+      "modelNames": ["Fan PWM"],
+      "properties": ["temperature"],
+      "bindings": ["temperature"],
+      "reportings": ["temperature"],
+      "exposes": ["temperature", "rpm"],
+      "options": {
+        "customAttributes": {
+          "rpm": {
+            "type": "value",
+            "clusterId": 12,
+            "attributeId": 85,
+            "dataType": 57
+          }
+        },
+        "rpm": {
+          "type": "sensor",
+          "unit": "RPM",
+          "round": 0,
+          "icon": "mdi:fan"
+        },
+        "powerSource": 1
+      },
+      "endpointId": 1
+    },
+    {
+      "modelNames": ["Fan PWM"],
+      "properties": ["status", "level"],
+      "actions": ["status", "level"],
+      "bindings": ["onOff", "level"],
+      "reportings": ["status", "level"],
+      "exposes": ["light"],
+      "options": {
+        "light": ["level"]
+      },
+      "endpointId": 2
+    },
+    {
+      "modelNames": ["Fan PWM"],
+      "properties": ["status"],
+      "actions": ["status"],
+      "bindings": ["onOff"],
+      "reportings": ["status"],
+      "exposes": ["switch"],
+      "endpointId": 3
+    }
+  ]
+}

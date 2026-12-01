@@ -1,0 +1,82 @@
+name: Релиз
+
+# Релиз собирается и публикуется по тегу вида v1.0.0:
+#   git tag v1.0.0 && git push origin v1.0.0
+# Номер версии берётся из тега и передаётся в прошивку через -s fw_version.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Существующий тег, например v1.0.0"
+        required: true
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+permissions:
+  contents: write
+
+jobs:
+  firmware:
+    name: Сборка прошивки
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Кэш PlatformIO
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.platformio
+            esphome/.esphome
+          key: pio-${{ runner.os }}-${{ hashFiles('esphome/fan-pwm-h2.yaml', 'esphome/partitions.csv') }}
+          restore-keys: |
+            pio-${{ runner.os }}-
+
+      - name: Установить ESPHome
+        run: pip install --upgrade esphome
+
+      - name: Собрать прошивку
+        run: |
+          version="${TAG#v}"
+          esphome -s fw_version "$version" compile esphome/fan-pwm-h2.yaml
+
+      - name: Подготовить файлы релиза
+        run: |
+          set -euo pipefail
+          newest() {
+            find esphome/.esphome/build -name "$1" -type f -printf '%T@ %p\n' \
+              | sort -nr | head -1 | cut -d' ' -f2-
+          }
+          ota=$(newest firmware.ota.bin)
+          factory=$(newest firmware.factory.bin)
+          if [ -z "$ota" ] || [ -z "$factory" ]; then
+            echo "::error::Сборка не оставила firmware.ota.bin / firmware.factory.bin"
+            find esphome/.esphome/build -name 'firmware*.bin'
+            exit 1
+          fi
+          mkdir -p dist
+          cp -v "$ota"     dist/fan-pwm-h2.ota.bin
+          cp -v "$factory" dist/fan-pwm-h2.factory.bin
+          cp -v esphome/fan-pwm-h2.yaml dist/fan-pwm-h2.yaml
+
+      - name: Опубликовать релиз
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: ${{ env.TAG }}
+          generate_release_notes: true
+          files: |
+            dist/fan-pwm-h2.ota.bin
+            dist/fan-pwm-h2.factory.bin
+            dist/fan-pwm-h2.yaml

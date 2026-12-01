@@ -1,0 +1,4 @@
+esphome/.esphome/
+dist/
+*.pyc
+__pycache__/
