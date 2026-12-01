@@ -16,7 +16,7 @@
 substitutions:
   # ----------------------------- ПИНЫ ----------------------------------------
   pin_fan_pwm: GPIO12        # выход ШИМ 25 кГц на 4-pin вентилятор
-  pin_fan_rpm: GPIO11        # вход тахометра (2 импульса на оборот)
+  pin_fan_rpm: GPIO10        # вход тахометра (2 импульса на оборот, внешний pull-up 10 кОм)
   pin_led: GPIO8             # встроенный адресный светодиод WS2812
 
   # --------------------------- ВЕНТИЛЯТОР ------------------------------------
@@ -35,7 +35,7 @@ substitutions:
   led_brightness: "0.30"     # яркость встроенного WS2812, 0..1
 
   # ----------------------------- ПРОЧЕЕ --------------------------------------
-  fw_version: "1.0.0"
+  fw_version: "1.0.1"
   device_name: aleck-fan-pwm
   friendly_name: "Fan PWM"
   ble_name: "FAN PWM"        # имя BLE-устройства в режиме обновления
@@ -320,7 +320,7 @@ sensor:
       number: ${pin_fan_rpm}
       mode:
         input: true
-        pullup: true
+        pullup: false
     update_interval: 5s
     filters:
       - multiply: ${rpm_pulses_multiplier}
